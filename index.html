@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>屏易進人｜屏東旅遊觀光活動節目表</title>
+<meta name="description" content="一眼看懂屏東今天、這週末、下週有什麼活動，在哪個鄉鎮。">
+<meta property="og:title" content="屏易進人｜屏東旅遊觀光活動節目表">
+<meta property="og:description" content="一眼看懂屏東今天、這週末、下週有什麼活動，在哪個鄉鎮。">
+<style>
+:root{--sun:#ff7a00;--sea:#0b7285;--ink:#2b2118;--muted:#7a6a5a;--bg:#fff8ef;--card:#fff;--line:#f0dfc8;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+header.top{background:linear-gradient(135deg,#ff6a00 0%,#ff9f1c 50%,#1098ad 120%);color:#fff;padding:18px 0 64px;position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:80px;background:var(--bg);border-radius:50% 50% 0 0}
+.brand{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.logo{font-size:34px;font-weight:900;letter-spacing:3px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.logo small{display:block;font-size:15px;letter-spacing:1px;font-weight:700;opacity:.95;margin-top:6px}
+.todayline{margin-top:10px;font-size:15px;font-weight:600}
+.loc{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;position:relative;z-index:2}
+.loc select{background:rgba(255,255,255,.95);border:0;border-radius:999px;padding:7px 12px;font-weight:700;color:var(--ink)}
+.loc button{background:rgba(0,0,0,.18);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-50px;position:relative;z-index:3}
+.stat{background:var(--card);border-radius:var(--r);padding:12px 10px;box-shadow:0 4px 14px rgba(120,70,0,.12);border:2px solid transparent;text-align:center}
+.stat.on{border-color:var(--sun)}
+.stat .n{font-size:28px;font-weight:900;color:var(--sun);line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted);font-weight:700}
+.stat .s{font-size:11px;color:var(--muted)}
+.sec{margin-top:14px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--sun);border-color:var(--sun);color:#fff}
+.cat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:72px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:12px;font-weight:700}
+.cat .ic{font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,#fff)}
+.cat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.cat.on .ic{background:var(--c)}
+.cat .cnt{font-size:10px;color:var(--muted)}
+.datepick{display:inline-flex;align-items:center;gap:6px}
+.datepick input{border:2px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+.tabs{display:flex;gap:6px;margin-top:6px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10;padding-top:6px}
+.tab{border:0;background:none;padding:10px 12px;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;font-size:15px}
+.tab.on{color:var(--sun);border-color:var(--sun)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.tools input[type=search]{flex:1;min-width:180px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.tools select{border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff}
+.ghead{margin:22px 0 10px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+.ghead .gc{font-size:13px;background:var(--line);border-radius:999px;padding:1px 9px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 10px rgba(120,70,0,.08);border-left:6px solid var(--c);overflow:hidden;transition:box-shadow .2s}
+.card.flash{box-shadow:0 0 0 4px var(--sun)}
+.card.past{opacity:.75;filter:grayscale(.4)}
+.hlbar{background:#fff3bf;color:#7c5a00;font-weight:800;font-size:13px;padding:6px 12px}
+.cbody{display:flex;gap:12px;padding:12px}
+.cicon{flex:0 0 52px;height:52px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:28px}
+.cmain{flex:1;min-width:0}
+.ctitle{font-weight:900;font-size:17px;line-height:1.3}
+.rel{display:inline-block;margin:4px 0 2px;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px;background:#e7f5ff;color:#1864ab}
+.rel.hot{background:#ff6b00;color:#fff}
+.rel.last{background:#e03131;color:#fff}
+.rel.soon{background:#fff0e0;color:#d9480f}
+.rel.end{background:#eee;color:#666}
+.meta{font-size:13.5px;color:#4a3d31;margin-top:2px}
+.town{color:var(--sea);cursor:pointer;text-decoration:underline dotted}
+.dist{font-size:12px;color:var(--sea);font-weight:700;white-space:nowrap}
+.desc{font-size:13px;color:var(--muted);margin-top:4px}
+.hls{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.hls span{font-size:12px;background:#fff9db;color:#7c5a00;border-radius:6px;padding:1px 7px;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 80%,#000)}
+.fee{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:#ebfbee;color:#2b8a3e}
+.fee.paid{background:#fff4e6;color:#d9480f}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.acts a,.acts button{font-size:12.5px;font-weight:700;text-decoration:none;color:var(--ink);background:#f8f1e7;border:0;border-radius:8px;padding:4px 9px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;background:#fff;border-radius:var(--r);margin-top:12px}
+.empty b{display:block;font-size:40px}
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:16px;margin-top:12px;align-items:start}
+.mapbox{background:linear-gradient(180deg,#d0ebff,#e7f5ff);border-radius:var(--r);padding:12px;position:sticky;top:56px}
+.tmap{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:52px;gap:5px}
+.tile{border:2px solid #e9dcc5;background:#fffdf5;border-radius:10px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;position:relative;line-height:1.15}
+.tile .em{font-size:12px;height:14px;line-height:14px}
+.tile .bd{position:absolute;top:-7px;right:-6px;background:var(--ink);color:#fff;font-size:11px;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.tile.h1{background:#fff3d6;border-color:#ffd8a8}
+.tile.h2{background:#ffd8a8;border-color:#ffa94d}
+.tile.h3{background:#ff922b;border-color:#f76707;color:#fff}
+.tile.h3 .bd{background:#c92a2a}
+.tile.sel{outline:3px solid var(--sea);outline-offset:1px}
+.tile.me::before{content:"🏠";position:absolute;top:-8px;left:-6px;font-size:13px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:10px;color:#345}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:3px;border:1px solid #0002}
+.sea-l{font-size:12px;color:#1971c2;font-weight:700;grid-column:1/2;grid-row:8/10;writing-mode:vertical-rl;justify-self:center;align-self:center;opacity:.7;letter-spacing:4px}
+.panel h3{margin:0 0 4px;font-size:20px}
+.panel .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+/* calendar */
+.calnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}
+.calnav button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 12px;font-weight:900}
+.calnav b{font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{text-align:center;font-weight:800;font-size:13px;color:var(--muted)}
+.cal .wd.we{color:#e03131}
+.day{background:#fff;border-radius:10px;min-height:76px;padding:4px 5px;border:2px solid transparent;text-align:left;display:flex;flex-direction:column;gap:2px}
+.day.out{opacity:.35}
+.day.past{background:#f4efe8}
+.day.today{border-color:var(--sun)}
+.day .dn{font-weight:900;font-size:14px}
+.day.we .dn{color:#e03131}
+.day .ics{font-size:15px;line-height:1.2;word-break:break-all}
+.day .ac{font-size:10.5px;color:var(--muted);margin-top:auto}
+.day.l1{background:#fff9ec}.day.l2{background:#fff0d6}.day.l3{background:#ffe1b8}
+footer{margin:40px 0 0;padding:20px 0 40px;color:var(--muted);font-size:12.5px;border-top:2px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+/* admin */
+#admin{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:50;display:none;overflow:auto;padding:20px 10px}
+#admin.on{display:block}
+.abox{background:#fff;max-width:1100px;margin:0 auto;border-radius:18px;padding:18px}
+.abar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.abtn{text-decoration:none;display:inline-block;border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#f1e6d6}
+.abtn.pri{background:var(--sun);color:#fff}
+.abtn.sea{background:var(--sea);color:#fff}
+.abtn.red{background:#ffe3e3;color:#c92a2a}
+.atable{width:100%;border-collapse:collapse;font-size:13.5px}
+.atable th,.atable td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.atable tr.ended td{color:#999}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800}
+.form .full{grid-column:1/-1}
+.form input,.form select,.form textarea{border:2px solid var(--line);border-radius:10px;padding:7px 10px;font-weight:400;background:#fff}
+.form textarea{min-height:70px}
+.catpick{display:flex;flex-wrap:wrap;gap:6px}
+.catpick label{flex-direction:row;align-items:center;gap:4px;border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700}
+.catpick input{width:auto}
+.note{background:#fff9db;border-radius:10px;padding:8px 12px;font-size:13px;color:#7c5a00;margin:8px 0}
+.banner{background:#e7f5ff;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:2}
+.hbtns a,.hbtns button{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.hbtns .fb{background:#1877f2;color:#fff}
+#modal{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:60;display:none;overflow:auto;padding:20px 10px}
+#modal.on{display:block}
+#modal .abox{max-width:720px}
+.opt{background:#fff8ef;border-radius:14px;padding:12px 14px;margin:10px 0}.opt p{margin:4px 0 10px;font-size:14px}.opt textarea{width:100%;min-height:70px;border:2px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}.opt select{border:2px solid var(--line);border-radius:10px;padding:6px}
+.postout{width:100%;min-height:260px;border:2px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.6}
+.postimg{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+@media (max-width:760px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .mapwrap{grid-template-columns:1fr}
+ .mapbox{position:static}
+ .grid{grid-template-columns:1fr}
+ .logo{font-size:28px}
+ .day{min-height:58px}
+ .day .ics{font-size:12px}
+ .form{grid-template-columns:1fr}
+ .tab{padding:9px 7px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="brand"><div class="logo">屏易進人<small>屏東旅遊觀光活動節目表</small></div></div>
+  <div class="todayline" id="todayline"></div>
+  <div class="loc">
+   <span>📍 我在</span>
+   <select id="mytown"></select>
+   <button id="gps" type="button">🛰️ 自動定位</button>
+  </div>
+  <div class="hbtns" id="hbtns"></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="stats" id="stats"></div>
+ <div class="sec"><div class="row" id="cats"></div></div>
+ <div class="row" id="ranges"></div>
+ <nav class="tabs" id="tabs">
+  <button class="tab" data-tab="list">📋 活動</button>
+  <button class="tab" data-tab="map">🗺️ 鄉鎮地圖</button>
+  <button class="tab" data-tab="cal">🗓️ 月曆</button>
+  <button class="tab" data-tab="past">🗂️ 已結束查詢</button>
+ </nav>
+ <section id="view"></section>
+ <footer id="foot"></footer>
+</main>
+<div id="admin"></div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script id="event-data" type="application/json">
+{
+ "site": {
+  "title": "屏易進人",
+  "subtitle": "屏東旅遊觀光活動節目表",
+  "updated": "2026-12-06",
+  "note": "活動資訊整理自主辦單位、各鄉鎮公所與網路公開資訊，出發前請務必再查詢官方公告。",
+  "fbUrl": "https://www.facebook.com/pingyi.go",
+  "email": "wedit0217@gmail.com",
+  "siteUrl": "https://wedit0218.github.io/pingtung-events/"
+ },
+ "events": [
+  {"id":"e001","title":"大鵬灣暖冬派對","cats":["family","market","countdown"],"town":"東港鎮","place":"青洲灣","start":"2026-12-01","end":"2026-12-31","time":"週末主題 15:00–20:00","highlights":[{"date":"2026-12-12","text":"週末主場"},{"date":"2026-12-13","text":"週末主場"},{"date":"2026-12-19","text":"週末主場＋20:00 無人機煙火秀"},{"date":"2026-12-20","text":"週末主場"}],"desc":"20 隻海龜沙雕、氣墊樂園、OH!野市集，12/19 晚上 8 點無人機煙火秀。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e002","title":"四重溪溫泉季","cats":["hotspring","light","market"],"town":"車城鄉","place":"四重溪溫泉區","start":"2026-12-04","end":"2027-03-01","time":"17:30–22:30 亮燈","highlights":[{"date":"2026-12-04","text":"開幕煙火"}],"desc":"溫泉燈海、光藝術裝置、市集。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e003","title":"落山風藝術季","cats":["art","family"],"town":"車城鄉","place":"海口港、看海美術館","start":"2026-12-05","end":"2027-03-01","time":"10:00–18:00","highlights":[],"desc":"17 件藝術作品、6 公尺高愛心狗、沙灘鏡面藝術。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e004","title":"屏東南島文化節","cats":["culture","music","market"],"town":"屏東市","place":"屏東縣民公園","start":"2026-12-05","end":"2026-12-06","time":"12:00–21:00（市集）","highlights":[],"desc":"屏民樂舞、族服時裝秀、南島音樂、市集。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e005","title":"屏東可可聖誕慶典","cats":["market","family"],"town":"屏東市","place":"屏菸1936文化基地","start":"2026-12-05","end":"2026-12-06","time":"14:00–19:00","highlights":[],"desc":"可可市集、兒童劇、泡泡秀、氣球秀、雜耍。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e006","title":"雙子座流星雨星空祭","cats":["nature","family"],"town":"恆春鎮","place":"墾丁社頂自然公園","start":"2026-12-12","end":"2026-12-12","time":"16:00–21:00","highlights":[],"desc":"星空觀測、流星雨導覽。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e007","title":"慈鳳宮聖誕燈區","cats":["light","temple"],"town":"屏東市","place":"慈鳳宮周邊","start":"2026-12-18","end":"2027-03-01","time":"17:30–22:00 亮燈","highlights":[],"desc":"星海拱門、金色光瀑、繁花光廊。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e008","title":"屏東野馬戲","cats":["show","family"],"town":"屏東市","place":"屏東縣民公園大草原","start":"2026-12-26","end":"2027-01-03","time":"依表演場次","highlights":[],"desc":"FOCASA 馬戲團《魔幻森林》。","fee":"需購票","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e009","title":"屏東跨年晚會－High歌之夜","cats":["countdown","music","market"],"town":"屏東市","place":"屏東縣立體育館前草地","start":"2026-12-31","end":"2026-12-31","time":"19:00–翌日 00:30","highlights":[],"desc":"李聖傑、曹雅雯、閻奕格，百變市集。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"},
+  {"id":"e010","title":"璀璨阿里港跨年晚會","cats":["countdown","music"],"town":"里港鄉","place":"過江河堤公園","start":"2026-12-31","end":"2026-12-31","time":"20:00–翌日 00:30","highlights":[],"desc":"跨年煙火，小宇宋念宇、FEniX、朱海君。","fee":"免費","link":"","source":"小蔡媽咪親子旅遊 FB 整理圖"}
+ ]
+}
+</script>
+
+<script>
+// 先保存原始網頁原始碼（匯出時用），必須在任何畫面變動之前
+const PAGE_SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* ====== 基本設定 ====== */
+const CATS = [
+ {id:'light',name:'燈節夜景',icon:'✨',color:'#f08c00'},
+ {id:'countdown',name:'跨年煙火',icon:'🎆',color:'#7048e8'},
+ {id:'music',name:'音樂晚會',icon:'🎤',color:'#d6336c'},
+ {id:'show',name:'表演馬戲',icon:'🎪',color:'#c2255c'},
+ {id:'market',name:'市集美食',icon:'🍢',color:'#e8590c'},
+ {id:'art',name:'藝術展覽',icon:'🎨',color:'#1c7ed6'},
+ {id:'culture',name:'原民文化',icon:'🪶',color:'#9c5b16'},
+ {id:'nature',name:'自然星空',icon:'🌌',color:'#2b8a3e'},
+ {id:'hotspring',name:'溫泉',icon:'♨️',color:'#e03131'},
+ {id:'family',name:'親子同樂',icon:'🧸',color:'#0ca678'},
+ {id:'temple',name:'廟會宗教',icon:'🛕',color:'#862e9c'},
+ {id:'sport',name:'運動賽事',icon:'🏃',color:'#1098ad'},
+ {id:'other',name:'其他',icon:'📌',color:'#868e96'}
+];
+// [名稱, 緯度, 經度, 地圖欄, 地圖列, 區域]（座標為鄉鎮中心概略值）
+const TOWNS = [
+ ['里港鄉',22.78,120.50,2,0,'北區'],['高樹鄉',22.82,120.60,3,0,'北區'],['三地門鄉',22.72,120.66,4,0,'山區原鄉'],['霧臺鄉',22.74,120.76,5,0,'山區原鄉'],
+ ['九如鄉',22.74,120.49,1,1,'北區'],['鹽埔鄉',22.75,120.57,2,1,'北區'],['長治鄉',22.69,120.53,3,1,'北區'],['瑪家鄉',22.67,120.64,4,1,'山區原鄉'],
+ ['屏東市',22.67,120.49,1,2,'北區'],['麟洛鄉',22.65,120.53,2,2,'北區'],['內埔鄉',22.64,120.57,3,2,'中區'],['泰武鄉',22.59,120.67,4,2,'山區原鄉'],
+ ['萬丹鄉',22.59,120.48,1,3,'中區'],['竹田鄉',22.59,120.53,2,3,'中區'],['萬巒鄉',22.58,120.60,3,3,'中區'],['來義鄉',22.50,120.66,4,3,'山區原鄉'],
+ ['新園鄉',22.53,120.46,1,4,'中區'],['崁頂鄉',22.51,120.51,2,4,'中區'],['潮州鎮',22.55,120.54,3,4,'中區'],
+ ['東港鎮',22.47,120.46,1,5,'沿海'],['南州鄉',22.49,120.51,2,5,'中區'],['新埤鄉',22.47,120.58,3,5,'中區'],['春日鄉',22.38,120.67,4,5,'山區原鄉'],
+ ['琉球鄉',22.34,120.37,0,6,'沿海'],['林邊鄉',22.43,120.51,2,6,'沿海'],['佳冬鄉',22.42,120.55,3,6,'沿海'],['枋寮鄉',22.37,120.60,4,6,'沿海'],
+ ['枋山鄉',22.22,120.66,4,7,'恆春半島'],['獅子鄉',22.24,120.73,5,7,'山區原鄉'],
+ ['車城鄉',22.07,120.72,4,8,'恆春半島'],['牡丹鄉',22.14,120.82,5,8,'山區原鄉'],
+ ['恆春鎮',21.98,120.75,4,9,'恆春半島'],['滿州鄉',22.03,120.84,5,9,'恆春半島']
+];
+const TOWN = Object.fromEntries(TOWNS.map(t=>[t[0],{name:t[0],lat:t[1],lng:t[2],c:t[3],r:t[4],area:t[5]}]));
+const AREAS = ['北區','中區','沿海','山區原鄉','恆春半島'];
+const WD = ['日','一','二','三','四','五','六'];
+const NEAR_KM = 25;
+
+/* ====== 工具 ====== */
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diffD=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const qs=new URLSearchParams(location.search);
+const TODAY=/^\d{4}-\d{2}-\d{2}$/.test(qs.get('today')||'')?qs.get('today'):ymd(new Date());
+const CURY=TODAY.slice(0,4);
+function md(s){const d=pd(s);const y=s.slice(0,4)!==CURY?y4(s):'';return `${y}${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`}
+function y4(s){return s.slice(0,4)+'/'}
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[CATS.length-1];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
+function km(a,b){const A=TOWN[a],B=TOWN[b];if(!A||!B)return null;const R=6371,toR=x=>x*Math.PI/180;const dLa=toR(B.lat-A.lat),dLo=toR(B.lng-A.lng);const h=Math.sin(dLa/2)**2+Math.cos(toR(A.lat))*Math.cos(toR(B.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* 日期區間 */
+const dow=pd(TODAY).getDay();
+const thisSat = dow===0?addD(TODAY,-1):addD(TODAY,6-dow);
+const weekEnd = dow===0?TODAY:addD(TODAY,7-dow); // 本週日
+const RANGES = {
+ all:{label:'近期全部'},
+ today:{label:'今天',r:[TODAY,TODAY]},
+ tomorrow:{label:'明天',r:[addD(TODAY,1),addD(TODAY,1)]},
+ weekend:{label:'本週末',r:[dow===0?TODAY:thisSat,addD(thisSat,1)]},
+ nextweekend:{label:'下週末',r:[addD(thisSat,7),addD(thisSat,8)]},
+ d7:{label:'7 天內',r:[TODAY,addD(TODAY,6)]},
+ d30:{label:'30 天內',r:[TODAY,addD(TODAY,29)]}
+};
+
+/* ====== 資料 ====== */
+let RAW=JSON.parse(document.getElementById('event-data').textContent);
+let DATA=RAW;
+function norm(e,i){
+ e=Object.assign({cats:['other'],highlights:[],place:'',time:'',desc:'',fee:'',link:'',fbPost:'',source:''},e);
+ if(!Array.isArray(e.cats)||!e.cats.length)e.cats=['other'];
+ if(!e.id)e.id='e'+Date.now().toString(36)+i;
+ if(!e.end||e.end<e.start)e.end=e.start;
+ e.highlights=(e.highlights||[]).filter(h=>h&&h.date);
+ return e;
+}
+DATA.events=(DATA.events||[]).map(norm);
+const evs=()=>DATA.events.filter(e=>e.start&&e.town);
+
+/* ====== 狀態 ====== */
+const S={range:'all',date:null,cats:new Set(),q:'',tab:'list',sort:'date',sel:null,calM:TODAY.slice(0,7),my:LS.get('pte_mytown')||''};
+if(S.my&&!TOWN[S.my])S.my='';
+
+function curRange(){ if(S.range==='date'&&S.date)return [S.date,S.date]; return RANGES[S.range]?.r||null }
+function rangeLabel(){ if(S.range==='date'&&S.date)return md(S.date); return RANGES[S.range]?.label||'' }
+const hit=(e,a,b)=>e.start<=b&&e.end>=a;
+function passCQ(e){
+ if(S.cats.size&&!e.cats.some(c=>S.cats.has(c)))return false;
+ if(S.q){const q=S.q.toLowerCase();if(!(e.title+e.place+e.town+e.desc+e.time+(e.highlights||[]).map(h=>h.text).join('')).toLowerCase().includes(q))return false}
+ return true;
+}
+function upcoming(){return evs().filter(e=>e.end>=TODAY)}
+function filtered(){const r=curRange();return upcoming().filter(e=>passCQ(e)&&(!r||hit(e,r[0],r[1])))}
+
+/* ====== 卡片 ====== */
+function rel(e){
+ if(e.end<TODAY)return{t:'已結束',c:'end'};
+ if(e.start>TODAY){const d=diffD(TODAY,e.start);return d===1?{t:'明天開始',c:'soon'}:{t:`${d} 天後開始`,c:d<=7?'soon':''}}
+ if(e.start===e.end)return{t:'就是今天！',c:'hot'};
+ if(e.end===TODAY)return{t:'今天最後一天！',c:'last'};
+ if(e.start===TODAY)return{t:'今天開幕！',c:'hot'};
+ const left=diffD(TODAY,e.end);
+ return left<=3?{t:`進行中 · 剩 ${left+1} 天`,c:'last'}:{t:`進行中 · 至 ${md(e.end)}`,c:'hot'};
+}
+function dTxt(e){return e.start===e.end?md(e.start):`${md(e.start)} – ${md(e.end)}`}
+function distTxt(town){if(!S.my)return'';const k=km(S.my,town);if(k===null)return'';return `<span class="dist">${k<3?'🏠 就在你附近':`🚗 約 ${Math.round(k)} km`}</span>`}
+const okUrl=u=>/^https?:\/\//i.test(u||'');
+function mapUrl(e){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('屏東縣'+e.town+' '+(e.place||''))}
+function gcalUrl(e){const f=s=>s.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+f(e.start)+'/'+f(addD(e.end,1))+'&details='+encodeURIComponent([e.time,e.desc,okUrl(e.link)?e.link:''].filter(Boolean).join('\n'))+'&location='+encodeURIComponent('屏東縣'+e.town+' '+e.place)}
+function card(e,o={}){
+ const c0=catOf(e.cats[0]),r=rel(e);
+ const hls=(e.highlights||[]).filter(h=>h.date>=TODAY).slice(0,4);
+ const paid=/購票|收費|元|票/.test(e.fee||'');
+ return `<article class="card ${o.past?'past':''}" ${o.hl?'':`id="ev-${esc(e.id)}"`} style="--c:${c0.color}">
+ ${o.hl?`<div class="hlbar">⭐ ${md(o.hl.date)}　${esc(o.hl.text)}</div>`:''}
+ <div class="cbody"><div class="cicon">${c0.icon}</div><div class="cmain">
+  <div class="ctitle">${esc(e.title)}</div>
+  <span class="rel ${r.c}">${r.t}</span>
+  <div class="meta">📅 ${dTxt(e)}${e.time?`　⏰ ${esc(e.time)}`:''}</div>
+  <div class="meta">📍 <b class="town" data-town="${esc(e.town)}">${esc(e.town)}</b> ${esc(e.place)} ${o.km!=null?`<span class="dist">🚗 約 ${Math.round(o.km)} km</span>`:distTxt(e.town)}</div>
+  ${e.desc?`<div class="desc">${esc(e.desc)}</div>`:''}
+  ${!o.hl&&!o.past&&hls.length?`<div class="hls">${hls.map(h=>`<span>⭐ ${md(h.date)} ${esc(h.text)}</span>`).join('')}</div>`:''}
+  <div class="tags">${e.cats.map(id=>{const c=catOf(id);return `<span class="tag" style="--c:${c.color}">${c.icon} ${c.name}</span>`}).join('')}${e.fee?`<span class="fee ${paid?'paid':''}">${paid?'🎟️':'🆓'} ${esc(e.fee)}</span>`:''}</div>
+  <div class="acts">
+   <a href="${mapUrl(e)}" target="_blank" rel="noopener">🧭 導航</a>
+   ${o.past?'':`<a href="${gcalUrl(e)}" target="_blank" rel="noopener">📅 加入行事曆</a>`}
+   <button type="button" data-share="${esc(e.id)}">🔗 分享</button>
+   ${okUrl(e.link)?`<a href="${esc(e.link)}" target="_blank" rel="noopener">ℹ️ 官方資訊</a>`:''}
+   ${okUrl(e.fbPost)?`<a href="${esc(e.fbPost)}" target="_blank" rel="noopener" style="background:#e7f0ff;color:#1864ab">💬 FB 討論</a>`:''}
+  </div>
+ </div></div></article>`;
+}
+function sortList(list,getE=x=>x){
+ return list.sort((A,B)=>{const a=getE(A),b=getE(B);
+  if(S.sort==='dist'&&S.my){const d=(km(S.my,a.town)??999)-(km(S.my,b.town)??999);if(Math.abs(d)>0.1)return d}
+  return (A.hl?.date||a.start).localeCompare(B.hl?.date||b.start)||a.title.localeCompare(b.title)});
+}
+const empty=(t)=>`<div class="empty"><b>🏝️</b>${t}</div>`;
+
+/* ====== 頂部 ====== */
+function renderTop(){
+ const d=pd(TODAY);
+ const nowOn=upcoming().filter(e=>hit(e,TODAY,TODAY)).length;
+ const site=DATA.site||{};
+ $('#hbtns').innerHTML=(okUrl(site.fbUrl)?`<a class="fb" href="${esc(site.fbUrl)}" target="_blank" rel="noopener">👍 追蹤粉專，每週收活動</a>`:'')+`<button type="button" data-submit="1">📮 提供活動資訊</button>`;
+ $('#todayline').innerHTML=`今天 ${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）· 有 <b>${nowOn}</b> 項活動進行中`;
+ const cnt=k=>{const r=RANGES[k].r;return upcoming().filter(e=>passCQ(e)&&hit(e,r[0],r[1])).length};
+ const sub=k=>{const r=RANGES[k].r;return r[0]===r[1]?md(r[0]):`${md(r[0])}–${md(r[1]).replace(/^\d{4}\//,'')}`};
+ $('#stats').innerHTML=['today','weekend','d7','d30'].map(k=>`<button class="stat ${S.range===k?'on':''}" data-range="${k}"><div class="n">${cnt(k)}</div><div class="l">${k==='today'?'🔥 今天':k==='weekend'?'🎒 本週末':k==='d7'?'📆 7 天內':'🗓️ 30 天內'}</div><div class="s">${sub(k)}</div></button>`).join('');
+ const up=upcoming();
+ $('#cats').innerHTML=`<button class="cat ${S.cats.size?'':'on'}" data-cat="" style="--c:#ff7a00"><span class="ic">🌴</span>全部<span class="cnt">${up.length} 項</span></button>`+
+  CATS.map(c=>{const n=up.filter(e=>e.cats.includes(c.id)).length;if(!n&&!S.cats.has(c.id))return'';return `<button class="cat ${S.cats.has(c.id)?'on':''}" data-cat="${c.id}" style="--c:${c.color}"><span class="ic">${c.icon}</span>${c.name}<span class="cnt">${n} 項</span></button>`}).join('');
+ $('#ranges').innerHTML=Object.entries(RANGES).map(([k,v])=>`<button class="chip ${S.range===k?'on':''}" data-range="${k}">${v.label}</button>`).join('')+
+  `<span class="datepick chip ${S.range==='date'?'on':''}">🎯 我哪天有空？<input type="date" id="dpick" value="${S.range==='date'&&S.date?S.date:''}" min="${TODAY}"></span>`;
+ document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+ $('#mytown').innerHTML=`<option value="">選擇鄉鎮（算距離）</option>`+AREAS.map(a=>`<optgroup label="${a}">${TOWNS.filter(t=>t[5]===a).map(t=>`<option ${S.my===t[0]?'selected':''}>${t[0]}</option>`).join('')}</optgroup>`).join('');
+ $('#foot').innerHTML=`<b>屏易進人｜${esc(DATA.site?.subtitle||'屏東旅遊觀光活動節目表')}</b><br>${esc(DATA.site?.note||'')}<br>資料最後更新：${esc(DATA.site?.updated||'')}　·　共收錄 ${evs().length} 項活動（已結束 ${evs().filter(e=>e.end<TODAY).length} 項可在「已結束查詢」找到）<br>地圖為鄉鎮位置示意，距離為鄉鎮中心直線估算。`;
+}
+function tools(ph){
+ return `<div class="tools"><input type="search" id="q" placeholder="${ph}" value="${esc(S.q)}">
+ <select id="sort"><option value="date">依日期排序</option><option value="dist" ${S.sort==='dist'?'selected':''}>依距離排序${S.my?'':'（請先選我在哪）'}</option></select></div>`;
+}
+
+/* ====== 列表 ====== */
+function bucketOf(d){
+ if(d<=TODAY)return'today';
+ if(d===addD(TODAY,1))return'tomorrow';
+ if(d<=weekEnd)return'thisweek';
+ if(d<=addD(weekEnd,7))return'nextweek';
+ if(d.slice(0,7)===TODAY.slice(0,7))return'month';
+ return 'm'+d.slice(0,7);
+}
+function bucketTitle(k){
+ if(k==='today')return`🔥 今天 ${md(TODAY)}`;
+ if(k==='long')return'🎪 長期展期中（這段期間隨時可去）';
+ if(k==='tomorrow')return`⏭️ 明天 ${md(addD(TODAY,1))}`;
+ if(k==='thisweek')return`📆 本週稍後（～${md(weekEnd)}）`;
+ if(k==='nextweek')return`🗓️ 下週（${md(addD(weekEnd,1))} – ${md(addD(weekEnd,7))}）`;
+ if(k==='month')return'📌 本月稍後';
+ const [y,m]=k.slice(1).split('-');return `📅 ${y} 年 ${+m} 月`;
+}
+function renderList(){
+ let h=tools('🔍 搜尋活動、地點、鄉鎮…');
+ const list=filtered();
+ if(S.range!=='all'){
+  const r=curRange();
+  h+=`<div class="ghead">${rangeLabel()}${r[0]!==r[1]?`（${md(r[0])} – ${md(r[1])}）`:''}<span class="gc">${list.length} 項</span></div>`;
+  h+=list.length?`<div class="grid">${sortList(list).map(e=>card(e)).join('')}</div>`:empty('這段時間沒有符合的活動，換個日期或分類看看？');
+  $('#view').innerHTML=h;return;
+ }
+ const G={},seen={};
+ const put=(k,item)=>{(G[k]=G[k]||[]).push(item);(seen[k]=seen[k]||new Set()).add(item.e.id)};
+ for(const e of list){
+  let k;
+  if(e.start<=TODAY){const long=e.start<TODAY&&diffD(e.start,e.end)>7&&e.end>addD(TODAY,3);k=long?'long':'today'}
+  else k=bucketOf(e.start);
+  put(k,{e});
+ }
+ for(const e of list)for(const hl of e.highlights){
+  if(hl.date<TODAY)continue;const k=bucketOf(hl.date);
+  if(seen[k]?.has(e.id)&&k!=='long')continue;put(k,{e,hl});
+ }
+ const order=['today','long','tomorrow','thisweek','nextweek','month',...Object.keys(G).filter(k=>k[0]==='m'&&k!=='month').sort()];
+ let any=false;
+ for(const k of order){if(!G[k]||!G[k].length)continue;any=true;
+  h+=`<div class="ghead">${bucketTitle(k)}<span class="gc">${G[k].length}</span></div><div class="grid">${sortList(G[k],x=>x.e).map(x=>card(x.e,{hl:x.hl})).join('')}</div>`}
+ if(!any)h+=empty('目前沒有符合的活動');
+ $('#view').innerHTML=h;
+}
+
+/* ====== 地圖 ====== */
+function renderMap(){
+ const r=curRange()||[TODAY,addD(TODAY,29)];
+ const base=upcoming().filter(e=>passCQ(e)&&hit(e,r[0],r[1]));
+ const by={};base.forEach(e=>(by[e.town]=by[e.town]||[]).push(e));
+ if(!S.sel&&S.my)S.sel=S.my;
+ const tiles=TOWNS.map(t=>{const list=by[t[0]]||[];let lv=0;
+  if(list.length){lv=1;if(list.some(e=>hit(e,TODAY,addD(TODAY,6))))lv=2;if(list.some(e=>hit(e,TODAY,TODAY)))lv=3}
+  const ems=[...new Set(list.flatMap(e=>e.cats.slice(0,1)).map(c=>catOf(c).icon))].slice(0,3).join('');
+  return `<button class="tile h${lv} ${S.sel===t[0]?'sel':''} ${S.my===t[0]?'me':''}" style="grid-column:${t[3]+1};grid-row:${t[4]+1}" data-tile="${t[0]}">${t[0].replace(/(鄉|鎮)$/,'')}<span class="em">${ems}</span>${list.length?`<span class="bd">${list.length}</span>`:''}</button>`}).join('');
+ let p='';
+ if(!S.sel){p=`<div class="empty"><b>👆</b>點地圖上的鄉鎮，看看當地和附近 ${NEAR_KM} 公里內有什麼活動<br><small>小技巧：上方選「本週末」，地圖會只顯示週末的活動</small></div>`}
+ else{
+  const here=sortList(base.filter(e=>e.town===S.sel));
+  const near=base.filter(e=>e.town!==S.sel).map(e=>({e,k:km(S.sel,e.town)})).filter(x=>x.k!=null&&x.k<=NEAR_KM).sort((a,b)=>a.k-b.k);
+  p=`<div class="panel"><h3>📍 ${S.sel}</h3><div class="sub">${S.range==='all'?'未來 30 天':rangeLabel()}的活動 · ${TOWN[S.sel].area}${S.my!==S.sel?` · <button class="chip" data-setmy="${S.sel}" style="padding:2px 10px;font-size:12px">🏠 設為我在這裡</button>`:''}</div>
+  ${here.length?`<div class="grid">${here.map(e=>card(e)).join('')}</div>`:empty(`${S.sel}這段時間沒有收錄的活動`)}
+  <div class="ghead">🚗 附近 ${NEAR_KM} 公里內<span class="gc">${near.length}</span></div>
+  ${near.length?`<div class="grid">${near.map(x=>card(x.e,{km:x.k})).join('')}</div>`:empty('附近也暫時沒有活動，看看其他鄉鎮吧')}</div>`;
+ }
+ $('#view').innerHTML=`<div class="mapwrap"><div class="mapbox"><div class="tmap">${tiles}<div class="sea-l">台灣海峽</div></div>
+ <div class="legend"><span><i style="background:#ff922b"></i>今天有</span><span><i style="background:#ffd8a8"></i>7 天內</span><span><i style="background:#fff3d6"></i>${S.range==='all'?'30 天內':'所選期間'}</span><span><i style="background:#fffdf5"></i>無</span><span>🏠 我的位置</span></div></div><div>${p}</div></div>`;
+}
+
+/* ====== 月曆 ====== */
+function renderCal(){
+ const [y,m]=S.calM.split('-').map(Number);
+ const first=new Date(y,m-1,1,12),days=new Date(y,m,0).getDate();
+ const startPad=first.getDay();
+ const all=evs().filter(passCQ);
+ let cells=WD.map((w,i)=>`<div class="wd ${i===0||i===6?'we':''}">${w}</div>`).join('');
+ for(let i=0;i<startPad;i++)cells+='<div></div>';
+ for(let d=1;d<=days;d++){
+  const ds=`${y}-${pad(m)}-${pad(d)}`;const act=all.filter(e=>hit(e,ds,ds));
+  const starts=act.filter(e=>e.start===ds||e.highlights.some(h=>h.date===ds));
+  const ics=[...starts.map(e=>catOf(e.cats[0]).icon)].slice(0,5).join('');
+  const lv=act.length>=5?3:act.length>=3?2:act.length?1:0;const w=pd(ds).getDay();
+  cells+=`<button class="day l${lv} ${ds===TODAY?'today':''} ${ds<TODAY?'past':''} ${w===0||w===6?'we':''}" data-date="${ds}"><span class="dn">${d}</span><span class="ics">${ics}</span>${act.length?`<span class="ac">${act.length} 項</span>`:''}</button>`;
+ }
+ $('#view').innerHTML=`<div class="calnav"><button data-cm="-1">◀</button><b>${y} 年 ${m} 月</b><button data-cm="1">▶</button></div><div class="cal">${cells}</div>
+ <p class="note">圖示＝當天開幕或有重點節目（⭐主場、煙火）的活動；「n 項」＝當天可去的活動總數。點日期看當天清單。</p>`;
+}
+
+/* ====== 已結束 ====== */
+function renderPast(){
+ let h=tools('🔍 搜尋已結束的活動（例：跨年、燈會、東港）');
+ const list=evs().filter(e=>e.end<TODAY&&passCQ(e)).sort((a,b)=>b.end.localeCompare(a.end));
+ const G={};list.forEach(e=>(G[e.end.slice(0,7)]=G[e.end.slice(0,7)]||[]).push(e));
+ h+=Object.keys(G).sort().reverse().map(k=>`<div class="ghead">🗂️ ${k.slice(0,4)} 年 ${+k.slice(5)} 月結束<span class="gc">${G[k].length}</span></div><div class="grid">${G[k].map(e=>card(e,{past:true})).join('')}</div>`).join('')||empty('沒有符合的已結束活動');
+ $('#view').innerHTML=h;
+}
+
+function render(){renderTop();({list:renderList,map:renderMap,cal:renderCal,past:renderPast})[S.tab]();bindView()}
+function bindView(){
+ const q=$('#q');if(q){q.oninput=()=>{S.q=q.value;clearTimeout(bindView._t);bindView._t=setTimeout(()=>{const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)},250)}}
+ const so=$('#sort');if(so)so.onchange=()=>{S.sort=so.value;if(S.sort==='dist'&&!S.my)toast('先在上方選「我在」哪個鄉鎮喔');render()};
+ const dp=$('#dpick');if(dp)dp.onchange=()=>{if(dp.value){S.range='date';S.date=dp.value;if(S.tab==='past'||S.tab==='cal')S.tab='list'}else S.range='all';render()};
+}
+
+/* ====== 事件 ====== */
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,[data-town]');if(!t||t.closest('#admin'))return;
+ const d=t.dataset;
+ if(d.range!==undefined){S.range=S.range===d.range&&d.range!=='all'?'all':d.range;S.date=null;if(S.tab==='past'||S.tab==='cal')S.tab='list';render()}
+ else if(d.cat!==undefined){if(!d.cat)S.cats.clear();else S.cats.has(d.cat)?S.cats.delete(d.cat):S.cats.add(d.cat);render()}
+ else if(d.tab){S.tab=d.tab;render()}
+ else if(d.tile){S.sel=S.sel===d.tile?null:d.tile;render()}
+ else if(d.setmy){setMy(d.setmy)}
+ else if(d.town){S.tab='map';S.sel=d.town;render();window.scrollTo({top:$('#tabs').offsetTop,behavior:'smooth'})}
+ else if(d.date){S.range='date';S.date=d.date;S.tab=d.date<TODAY?'past':'list';render()}
+ else if(d.cm){const [y,m]=S.calM.split('-').map(Number);const n=new Date(y,m-1+Number(d.cm),1);S.calM=n.getFullYear()+'-'+pad(n.getMonth()+1);render()}
+ else if(d.share){share(d.share)}
+ else if(d.submit){openSubmit()}
+});
+
+/* ====== 投稿表單（不連任何外部服務，用 Email 或複製文字寄出） ====== */
+const MK1='【匯入碼】',MK2='【/匯入碼】';
+function modal(html){const m=$('#modal');m.innerHTML=`<div class="abox">${html}</div>`;m.classList.add('on');document.body.style.overflow='hidden'}
+function closeModal(){$('#modal').classList.remove('on');if(!$('#admin').classList.contains('on'))document.body.style.overflow=''}
+function townOpts(sel){return AREAS.map(a=>`<optgroup label="${a}">${TOWNS.filter(t=>t[5]===a).map(t=>`<option ${sel===t[0]?'selected':''}>${t[0]}</option>`).join('')}</optgroup>`).join('')}
+function msgUrl(){
+ const s=DATA.site||{};if(okUrl(s.messengerUrl))return s.messengerUrl;
+ const u=s.fbUrl||'';const id=u.match(/[?&]id=(\d+)/);if(id)return 'https://m.me/'+id[1];
+ const m=u.match(/facebook\.com\/([A-Za-z0-9.\-]+)\/?$/);return m?'https://m.me/'+m[1]:'';
+}
+function openSubmit(){
+ const s=DATA.site||{},mu=msgUrl(),name=s.title||'屏易進人';
+ modal(`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📮 報活動給${esc(name)}</h2><button class="abtn" data-m="close">✕</button></div>
+ <div class="note">一張海報、一個連結、一句話都可以，版主會幫忙整理 🙏</div>
+ <div class="opt"><b>💬 最快：直接轉傳</b><p>在 FB 看到活動貼文 → 按「分享」→「傳送到 Messenger」→ 搜尋「${esc(name)}」。<br>手機裡的海報照片，也可以直接私訊傳過來。</p>
+  ${mu?`<a class="abtn pri" href="${esc(mu)}" target="_blank" rel="noopener">💬 開啟 Messenger 私訊</a>`:'<small>（版主尚未設定粉專）</small>'}</div>
+ <div class="opt"><b>✍️ 只有文字或網址</b>
+  <textarea id="sq" placeholder="例：12/20 高樹鄉公所前有鳳梨市集&#10;或直接貼上活動網址"></textarea>
+  <select id="stown"><option value="">鄉鎮（選填）</option>${townOpts('')}</select>
+  <div class="abar">${mu?'<button class="abtn pri" data-m="sendmsg">💬 複製並私訊</button>':''}${s.email?'<button class="abtn" data-m="sendmail">📧 用 Email 寄</button>':''}</div></div>
+ ${s.email?`<div class="opt"><b>🏛️ 公所、主辦單位（有海報檔或很多場活動）</b><p>請寄到 <b>${esc(s.email)}</b>，海報、活動表檔案直接當附件就好。</p>
+  <a class="abtn sea" href="mailto:${esc(s.email)}?subject=${encodeURIComponent('【屏易進人投稿】')}&body=${encodeURIComponent('活動名稱：\n日期：\n地點：\n（海報或活動表請直接附檔）')}">📧 寫 Email</a></div>`:''}`);
+}
+function quickText(){
+ const t=$('#sq').value.trim();if(!t){toast('寫一句話或貼個網址就好');return null}
+ const town=$('#stown').value;return `【屏易進人投稿】${town?'\n鄉鎮：'+town:''}\n${t}`;
+}
+$('#modal').addEventListener('click',ev=>{
+ if(ev.target.id==='modal')return closeModal();
+ const b=ev.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,site=DATA.site||{};
+ if(a==='close')closeModal();
+ else if(a==='sendmail'){const t=quickText();if(!t)return;location.href=`mailto:${encodeURIComponent(site.email)}?subject=${encodeURIComponent('【屏易進人投稿】')}&body=${encodeURIComponent(t)}`}
+ else if(a==='sendmsg'){const t=quickText();if(!t)return;copy(t,'已複製！在私訊裡貼上送出就好');setTimeout(()=>window.open(msgUrl(),'_blank','noopener'),700)}
+ else if(a==='copypost')copy($('#postout').value,'已複製貼文，到 FB 貼上吧');
+ else if(a==='postrange'){S.postR=b.dataset.r;openPost()}
+ else if(a==='dlimg'){const c=$('#postcanvas');const link=document.createElement('a');link.download=`屏易進人_${postRange()[0]}.png`;link.href=c.toDataURL('image/png');link.click()}
+});
+function setMy(t){S.my=t;S.sel=t||S.sel;t?LS.set('pte_mytown',t):LS.del('pte_mytown');render();if(t)toast(`已設定：我在 ${t}`)}
+$('#mytown').onchange=e=>setMy(e.target.value);
+$('#gps').onclick=()=>{
+ if(!navigator.geolocation)return toast('這個瀏覽器不支援定位');
+ toast('定位中…');
+ navigator.geolocation.getCurrentPosition(p=>{const{latitude:la,longitude:lo}=p.coords;let best=null,bd=1e9;
+  TOWNS.forEach(t=>{const d=(t[1]-la)**2+((t[2]-lo)*0.92)**2;if(d<bd){bd=d;best=t[0]}});
+  if(bd>0.25)toast('你好像不在屏東，已選最近的鄉鎮');setMy(best)},()=>toast('無法定位，請手動選擇鄉鎮'),{timeout:10000});
+};
+async function share(id){
+ const e=DATA.events.find(x=>x.id===id);if(!e)return;
+ const url=location.href.split('#')[0]+'#e='+encodeURIComponent(id);
+ const text=`【${e.title}】${dTxt(e)} ${e.time||''}\n📍${e.town} ${e.place}`;
+ if(navigator.share){try{await navigator.share({title:e.title,text,url});return}catch(err){if(err.name==='AbortError')return}}
+ copy(text+'\n'+url,'已複製活動連結，可以貼到 LINE 了');
+}
+function copy(s,msg){
+ const done=()=>toast(msg||'已複製');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(done,fallback);else fallback();
+ function fallback(){const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('複製失敗，請手動複製')}ta.remove()}
+}
+function openDeep(){
+ const m=location.hash.match(/^#e=(.+)$/);if(!m)return;const id=decodeURIComponent(m[1]);
+ const e=DATA.events.find(x=>x.id===id);if(!e)return;
+ S.tab=e.end<TODAY?'past':'list';S.range='all';S.cats.clear();S.q='';render();
+ setTimeout(()=>{const el=document.getElementById('ev-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2500)}},100);
+}
+
+/* ====== 管理模式（網址後加 #admin） ====== */
+const DRAFT='pte_admin_draft';
+function saveDraft(){LS.set(DRAFT,JSON.stringify({at:new Date().toLocaleString('zh-TW'),data:DATA}))}
+function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function buildHTML(){
+ const d=Object.assign({},DATA,{site:Object.assign({},DATA.site,{updated:TODAY})});
+ const json=JSON.stringify(d,null,1).replace(/</g,'\\u003c');
+ return PAGE_SRC.replace(/(<script id="event-data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+json+'\n'+b);
+}
+const AI_PROMPT=()=>`請把我附上的屏東活動海報／貼文內容，整理成 JSON 陣列，只輸出 JSON，不要其他文字。
+每個活動一個物件，欄位：
+{"title":"活動名稱","cats":["分類代碼"],"town":"鄉鎮全名","place":"地點","start":"YYYY-MM-DD","end":"YYYY-MM-DD","time":"時間文字","highlights":[{"date":"YYYY-MM-DD","text":"重點節目，如煙火、主場"}],"desc":"一句話重點","fee":"免費 或 需購票","link":"官方網址(沒有留空)","source":"資料來源，例如某某鄉公所FB"}
+規則：
+1. cats 只能用這些代碼（可多個，最重要的放第一個）：${CATS.map(c=>c.id+'='+c.name).join('、')}
+2. town 必須是屏東縣 33 鄉鎮全名之一：${TOWNS.map(t=>t[0]).join('、')}
+3. 日期一律 YYYY-MM-DD；海報沒寫年份時，依今天 ${TODAY} 推斷最近的未來日期；單日活動 start=end。
+4. 某幾天有特別節目（開幕、煙火、週末主場）放進 highlights。
+5. 看不清楚或不確定的欄位留空字串，不要自己編。`;
+/* ====== 一鍵產生 FB 貼文 ====== */
+const POSTR={weekend:'本週末',nextweek:'下週',d7:'未來 7 天'};
+function postRange(){
+ const k=S.postR||'nextweek';
+ if(k==='weekend')return RANGES.weekend.r;
+ if(k==='d7')return RANGES.d7.r;
+ return [addD(weekEnd,1),addD(weekEnd,7)];
+}
+function postData(){
+ const [a,b]=postRange();const days={},long=[];
+ const add=(d,e,hl)=>(days[d]=days[d]||[]).push({e,hl});
+ for(const e of evs().filter(e=>hit(e,a,b))){
+  const hls=e.highlights.filter(h=>h.date>=a&&h.date<=b);
+  if(e.start>=a){add(e.start,e,null);hls.filter(h=>h.date!==e.start).forEach(h=>add(h.date,e,h))}
+  else if(hls.length)hls.forEach(h=>add(h.date,e,h));
+  else long.push(e);
+ }
+ return{a,b,days,long};
+}
+function siteLink(){const u=(DATA.site?.siteUrl||'').trim()||location.href.split(/[?#]/)[0];return u+(u.includes('?')?'&':'?')+'from=fb'}
+function buildPost(){
+ const {a,b,days,long}=postData();const k=S.postR||'nextweek';
+ const short=s=>md(s).replace(/^\d{4}\//,'');
+ let t=`📣 屏東${POSTR[k]}活動懶人包（${short(a)}–${short(b)}）\n不知道去哪玩？幫你整理好了👇\n`;
+ const ds=Object.keys(days).sort();
+ if(!ds.length&&!long.length)t+='\n這段期間目前沒有收錄的活動，有消息歡迎私訊告訴我！\n';
+ for(const d of ds){
+  t+=`\n━━━━━━━━━━\n📅 ${short(d)}\n`;
+  for(const {e,hl} of days[d]){
+   t+=`\n${catOf(e.cats[0]).icon} ${e.title}${hl?`【${hl.text}】`:''}\n📍 ${e.town}｜${e.place}\n`;
+   const extra=[e.time&&`⏰ ${e.time}`,e.fee&&(/購票|收費|元|票/.test(e.fee)?'🎟️ ':'🆓 ')+e.fee].filter(Boolean).join('｜');
+   if(extra)t+=extra+'\n';
+   if(e.start!==e.end&&!hl)t+=`🗓️ 展期至 ${short(e.end)}\n`;
+  }
+ }
+ if(long.length){t+=`\n━━━━━━━━━━\n🎪 長期展出，這段期間隨時可去\n`;long.forEach(e=>t+=`${catOf(e.cats[0]).icon} ${e.title}｜${e.town}｜至 ${short(e.end)}\n`)}
+ const towns=[...new Set([...ds.flatMap(d=>days[d].map(x=>x.e.town)),...long.map(e=>e.town)])].slice(0,6);
+ t+=`\n━━━━━━━━━━\n🗺️ 依鄉鎮找活動、看離你多遠、一鍵導航，完整活動表在留言區連結 👇\n💬 你住哪個鄉鎮？留言告訴我，幫你找附近的活動！\n📮 知道其他活動？歡迎私訊投稿\n\n#屏東 #屏東活動 #屏東景點 #屏東親子 #屏易進人 ${towns.map(x=>'#'+x.replace(/(鄉|鎮|市)$/,'')).join(' ')}`;
+ return t;
+}
+function drawPost(){
+ const {a,b,days,long}=postData();const k=S.postR||'nextweek';
+ const short=s=>md(s).replace(/^\d{4}\//,'');
+ const rows=[];
+ Object.keys(days).sort().forEach(d=>{rows.push({type:'d',t:'📅 '+short(d)});days[d].forEach(({e,hl})=>rows.push({type:'e',e,hl}))});
+ if(long.length){rows.push({type:'d',t:'🎪 長期展出，隨時可去'});long.forEach(e=>rows.push({type:'e',e,long:true}))}
+ const W=1080,H0=300,RH={d:76,e:118};
+ let H=H0+rows.reduce((s,r)=>s+RH[r.type],0)+150;H=Math.max(H,1080);
+ const c=$('#postcanvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+ const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#ff6a00');g.addColorStop(.55,'#ff9f1c');g.addColorStop(1,'#1098ad');
+ x.fillStyle='#fff8ef';x.fillRect(0,0,W,H);x.fillStyle=g;x.fillRect(0,0,W,250);
+ x.fillStyle='#fff';x.font=`900 46px ${F}`;x.fillText('屏易進人',60,86);
+ x.font=`900 64px ${F}`;x.fillText(`屏東${POSTR[k]}活動`,60,170);
+ x.font=`700 34px ${F}`;x.fillText(`${short(a)} – ${short(b)}`,60,222);
+ let y=H0;
+ const fit=(s,max)=>{while(x.measureText(s).width>max&&s.length>1)s=s.slice(0,-1);return s};
+ if(!rows.length){x.fillStyle='#7a6a5a';x.font=`700 36px ${F}`;x.fillText('這段期間暫無收錄活動',60,y+40)}
+ for(const r of rows){
+  if(r.type==='d'){x.fillStyle='#2b2118';x.font=`900 38px ${F}`;x.fillText(r.t,60,y+50);y+=RH.d;continue}
+  const e=r.e,cc=catOf(e.cats[0]);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(50,y,W-100,104,20);x.fill();
+  x.fillStyle=cc.color;x.beginPath();x.roundRect(50,y,12,104,[20,0,0,20]);x.fill();
+  x.beginPath();x.roundRect(82,y+16,72,72,16);x.fill();
+  x.font=`40px ${F}`;x.textAlign='center';x.fillText(cc.icon,118,y+67);x.textAlign='left';
+  x.fillStyle='#2b2118';x.font=`900 36px ${F}`;x.fillText(fit(e.title+(r.hl?`【${r.hl.text}】`:''),W-280),176,y+48);
+  x.fillStyle='#7a6a5a';x.font=`500 28px ${F}`;
+  x.fillText(fit(`📍 ${e.town} ${e.place}　${r.long?'至 '+short(e.end):(e.time?'⏰ '+e.time:'')}`,W-280),176,y+88);
+  y+=RH.e;
+ }
+ x.fillStyle=g;x.fillRect(0,H-110,W,110);
+ x.fillStyle='#fff';x.font=`800 32px ${F}`;x.fillText('🗺️ 依鄉鎮找活動・看距離・一鍵導航 → 連結在留言',60,H-45);
+}
+function openPost(){
+ const k=S.postR||'nextweek';
+ modal(`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📣 產生 FB 貼文</h2><button class="abtn" data-m="close">✕</button></div>
+ <div class="abar">${Object.entries(POSTR).map(([r,l])=>`<button class="abtn ${k===r?'pri':''}" data-m="postrange" data-r="${r}">${l}</button>`).join('')}</div>
+ <textarea class="postout" id="postout">${esc(buildPost())}</textarea>
+ <div class="abar"><button class="abtn pri" data-m="copypost">📋 複製貼文</button><button class="abtn sea" data-m="dlimg">🖼️ 下載配圖</button></div>
+ <div class="note">💡 小技巧：貼文配上這張圖；網站連結貼在「第一則留言」：<br><b style="word-break:break-all">${esc(siteLink())}</b> <button class="abtn" style="padding:2px 8px" onclick="copy('${esc(siteLink())}','已複製網址')">複製網址</button>${DATA.site?.siteUrl?'':'<br>（尚未設定網站網址，請到「⚙️ 網站設定」填入 GitHub 網址）'}</div>
+ <canvas id="postcanvas" class="postimg"></canvas>`);
+ drawPost();
+}
+function openSettings(){
+ const s=DATA.site||{};
+ $('#aform').innerHTML=`<div style="background:#fff8ef;border-radius:14px;padding:14px;margin:10px 0"><h3 style="margin-top:0">⚙️ 網站設定</h3><div class="form" id="stf">
+ <label class="full">粉專網址（顯示「追蹤粉專」按鈕、投稿私訊用）<input name="fbUrl" value="${esc(s.fbUrl||'')}" placeholder="https://www.facebook.com/你的粉專"></label>
+ <label class="full">Messenger 網址（選填；不填會用粉專網址自動產生 m.me 連結）<input name="messengerUrl" value="${esc(s.messengerUrl||'')}" placeholder="https://m.me/你的粉專帳號"></label>
+ <label>投稿收件 Email<input name="email" value="${esc(s.email||'')}" placeholder="you@gmail.com"></label>
+ <label>網站網址（FB 貼文用）<input name="siteUrl" value="${esc(s.siteUrl||'')}" placeholder="https://xxx.github.io/pingtung-events/"></label>
+ <label class="full">頁尾說明<textarea name="note">${esc(s.note||'')}</textarea></label></div>
+ <div class="abar"><button class="abtn pri" data-a="savesite">💾 儲存</button><button class="abtn" data-a="cancel">取消</button></div></div>`;
+}
+function openAdmin(){
+ const box=$('#admin');box.classList.add('on');document.body.style.overflow='hidden';
+ let draft=null;try{draft=JSON.parse(LS.get(DRAFT)||'null')}catch(e){}
+ const list=[...DATA.events].sort((a,b)=>(a.end<TODAY)-(b.end<TODAY)||a.start.localeCompare(b.start));
+ box.innerHTML=`<div class="abox">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">⚙️ 管理模式</h2><button class="abtn" data-a="close">✕ 關閉</button></div>
+ <div class="note">修改只存在這台電腦的瀏覽器（草稿）。整理好後按「💾 匯出網頁」下載 index.html，再上傳到你的網站覆蓋舊檔，大家打開連結就會看到新內容。</div>
+ ${draft&&draft.data!==undefined&&!box._loaded?`<div class="banner">📝 偵測到上次的草稿（${esc(draft.at)}，${draft.data.events?.length||0} 筆）<button class="abtn sea" data-a="loaddraft">載入草稿</button><button class="abtn red" data-a="dropdraft">捨棄</button></div>`:''}
+ <div class="abar">
+  <button class="abtn pri" data-a="new">➕ 新增活動</button>
+  <button class="abtn" data-a="import">📥 批次匯入 JSON</button>
+  <button class="abtn" data-a="prompt">🤖 複製 AI 轉檔提示詞</button>
+  <button class="abtn sea" data-a="export">💾 匯出網頁 (index.html)</button>
+  <button class="abtn" data-a="json">🗄️ 下載 JSON 備份</button>
+  <button class="abtn pri" data-a="post">📣 產生 FB 貼文</button>
+  <button class="abtn" data-a="site">⚙️ 網站設定</button>
+  <button class="abtn red" data-a="purge">🧹 刪除 1 年前的活動</button>
+ </div>
+ <div id="aform"></div>
+ <div style="overflow-x:auto"><table class="atable"><thead><tr><th>狀態</th><th>日期</th><th>活動</th><th>鄉鎮</th><th>分類</th><th></th></tr></thead><tbody>
+ ${list.map(e=>`<tr class="${e.end<TODAY?'ended':''}"><td>${e.end<TODAY?'已結束':e.start>TODAY?'未開始':'進行中'}</td><td>${e.start}${e.end!==e.start?'<br>～'+e.end:''}</td><td><b>${esc(e.title)}</b><br><small>${esc(e.place)}</small></td><td>${esc(e.town)}</td><td>${e.cats.map(c=>catOf(c).icon).join('')}</td>
+ <td style="white-space:nowrap"><button class="abtn" data-a="edit" data-id="${esc(e.id)}">編輯</button> <button class="abtn" data-a="dup" data-id="${esc(e.id)}">複製</button> <button class="abtn red" data-a="del" data-id="${esc(e.id)}">刪</button></td></tr>`).join('')}
+ </tbody></table></div></div>`;
+}
+function closeAdmin(){$('#admin').classList.remove('on');document.body.style.overflow='';if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search);render()}
+function editForm(e){
+ const isNew=!e;e=e||{id:'',title:'',cats:[],town:S.my||'屏東市',place:'',start:TODAY,end:TODAY,time:'',highlights:[],desc:'',fee:'免費',link:'',source:''};
+ $('#aform').innerHTML=`<div style="background:#fff8ef;border-radius:14px;padding:14px;margin:10px 0"><h3 style="margin-top:0">${isNew?'➕ 新增活動':'✏️ 編輯：'+esc(e.title)}</h3>
+ <div class="form" id="ef">
+  <label class="full">活動名稱 *<input name="title" value="${esc(e.title)}"></label>
+  <label>鄉鎮 *<select name="town">${AREAS.map(a=>`<optgroup label="${a}">${TOWNS.filter(t=>t[5]===a).map(t=>`<option ${e.town===t[0]?'selected':''}>${t[0]}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <label>地點<input name="place" value="${esc(e.place)}" placeholder="例：屏東縣民公園"></label>
+  <label>開始日期 *<input type="date" name="start" value="${esc(e.start)}"></label>
+  <label>結束日期<input type="date" name="end" value="${esc(e.end)}"></label>
+  <label>時間<input name="time" value="${esc(e.time)}" placeholder="例：17:30–22:00 亮燈"></label>
+  <label>費用<input name="fee" value="${esc(e.fee)}" placeholder="免費／需購票／每人 100 元"></label>
+  <div class="full"><b style="font-size:13px">分類（第一個勾的會當主圖示）</b><div class="catpick">${CATS.map(c=>`<label><input type="checkbox" name="cats" value="${c.id}" ${e.cats.includes(c.id)?'checked':''}>${c.icon} ${c.name}</label>`).join('')}</div></div>
+  <label class="full">重點日期（一行一個：日期 說明，例「2026-12-19 無人機煙火秀」或「12/19 煙火」）<textarea name="hl">${esc((e.highlights||[]).map(h=>h.date+' '+h.text).join('\n'))}</textarea></label>
+  <label class="full">說明<textarea name="desc">${esc(e.desc)}</textarea></label>
+  <label>官方連結<input name="link" value="${esc(e.link)}" placeholder="https://"></label>
+  <label>資料來源<input name="source" value="${esc(e.source)}" placeholder="例：高樹鄉公所 FB"></label>
+  <label class="full">我的 FB 介紹貼文網址（卡片會出現「💬 FB 討論」按鈕）<input name="fbPost" value="${esc(e.fbPost||'')}" placeholder="https://www.facebook.com/..."></label>
+ </div>
+ <div class="abar"><button class="abtn pri" data-a="save" data-id="${esc(e.id)}">💾 儲存</button><button class="abtn" data-a="cancel">取消</button></div></div>`;
+ $('#aform').scrollIntoView({behavior:'smooth'});
+}
+function parseHL(txt,start){
+ const y0=start.slice(0,4);
+ return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  let m=l.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*(.*)$/);if(m)return{date:`${m[1]}-${pad(m[2])}-${pad(m[3])}`,text:m[4]};
+  m=l.match(/^(\d{1,2})[/.-](\d{1,2})\s*(.*)$/);if(m){let y=+y0;let d=`${y}-${pad(m[1])}-${pad(m[2])}`;if(d<start)d=`${y+1}-${pad(m[1])}-${pad(m[2])}`;return{date:d,text:m[3]}}
+  return null}).filter(Boolean);
+}
+function changed(msg){saveDraft();openAdmin();toast(msg)}
+$('#admin').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='close')closeAdmin();
+ else if(a==='new')editForm();
+ else if(a==='edit')editForm(DATA.events.find(x=>x.id===id));
+ else if(a==='cancel')$('#aform').innerHTML='';
+ else if(a==='dup'){const e=JSON.parse(JSON.stringify(DATA.events.find(x=>x.id===id)));e.id='e'+Date.now().toString(36);e.title+='（複製）';DATA.events.push(e);changed('已複製，記得修改日期');editForm(e)}
+ else if(a==='del'){const e=DATA.events.find(x=>x.id===id);if(confirm(`確定刪除「${e.title}」？`)){DATA.events=DATA.events.filter(x=>x.id!==id);changed('已刪除')}}
+ else if(a==='save'){
+  const f=$('#ef'),g=n=>f.querySelector(`[name=${n}]`).value.trim();
+  const cats=[...f.querySelectorAll('[name=cats]:checked')].map(x=>x.value);
+  const e={id:id||'e'+Date.now().toString(36),title:g('title'),town:g('town'),place:g('place'),start:g('start'),end:g('end')||g('start'),time:g('time'),fee:g('fee'),cats:cats.length?cats:['other'],desc:g('desc'),link:g('link'),fbPost:g('fbPost'),source:g('source')};
+  if(!e.title||!e.start)return toast('請填活動名稱和開始日期');
+  if(e.end<e.start)return toast('結束日期不能早於開始日期');
+  e.highlights=parseHL(f.querySelector('[name=hl]').value,e.start);
+  const i=DATA.events.findIndex(x=>x.id===e.id);if(i>=0)DATA.events[i]=e;else DATA.events.push(e);
+  changed('已儲存（草稿）');
+ }
+ else if(a==='import'){
+  $('#aform').innerHTML=`<div style="background:#fff8ef;border-radius:14px;padding:14px;margin:10px 0"><h3 style="margin-top:0">📥 批次匯入</h3><div class="note">可以貼 AI 轉好的 JSON，也可以直接貼整封投稿信（含【匯入碼】，多封一起貼也行）。同名＋同開始日的活動會被更新，其他新增。</div><textarea id="imp" style="width:100%;min-height:180px;border:2px solid var(--line);border-radius:10px;padding:8px;font-family:monospace;font-size:13px" placeholder='[{"title":"...","town":"高樹鄉",...}]'></textarea><div class="abar"><button class="abtn pri" data-a="doimport">匯入</button><button class="abtn" data-a="cancel">取消</button></div></div>`;
+ }
+ else if(a==='doimport'){
+  let arr;const raw=$('#imp').value;
+  try{
+   if(raw.includes(MK1)){arr=raw.split(MK1).slice(1).map(s=>JSON.parse(s.split(MK2)[0].replace(/\s+$/,'')))}
+   else{let t=raw.trim().replace(/^```(json)?/,'').replace(/```$/,'');arr=JSON.parse(t);if(!Array.isArray(arr))arr=arr.events||[arr]}
+  }catch(err){return toast('格式有誤：'+err.message)}
+  let add=0,upd=0,bad=[];
+  arr.forEach((raw,i)=>{const e=norm(raw,i);if(!e.title||!/^\d{4}-\d{2}-\d{2}$/.test(e.start||'')){bad.push(e.title||'(無名稱)');return}
+   if(!TOWN[e.town]){const m=TOWNS.find(t=>t[0].startsWith((e.town||'').replace(/(鄉|鎮|市)$/,'')));if(m)e.town=m[0];else{bad.push(e.title+'（鄉鎮不明）');return}}
+   e.cats=e.cats.filter(c=>CATS.some(x=>x.id===c));if(!e.cats.length)e.cats=['other'];
+   const i2=DATA.events.findIndex(x=>x.title===e.title&&x.start===e.start);
+   if(i2>=0){e.id=DATA.events[i2].id;DATA.events[i2]=e;upd++}else{if(DATA.events.some(x=>x.id===e.id))e.id='e'+Date.now().toString(36)+i;DATA.events.push(e);add++}});
+  changed(`新增 ${add}、更新 ${upd}${bad.length?'，略過 '+bad.length+' 筆':''}`);
+  if(bad.length)setTimeout(()=>alert('以下資料略過，請手動檢查：\n'+bad.join('\n')),300);
+ }
+ else if(a==='prompt')copy(AI_PROMPT(),'已複製提示詞，連同海報圖片一起貼給 AI');
+ else if(a==='export'){dl('index.html',buildHTML(),'text/html');toast('已下載 index.html，上傳到網站即可')}
+ else if(a==='json')dl(`屏易進人活動資料_${TODAY}.json`,JSON.stringify(DATA,null,1),'application/json');
+ else if(a==='site')openSettings();
+ else if(a==='post')openPost();
+ else if(a==='savesite'){const f=$('#stf'),g=n=>f.querySelector(`[name=${n}]`).value.trim();
+  const fb=g('fbUrl'),su=g('siteUrl'),mu=g('messengerUrl');if([fb,su,mu].some(u=>u&&!okUrl(u)))return toast('網址要以 https:// 開頭');
+  DATA.site=Object.assign({},DATA.site,{fbUrl:fb,messengerUrl:mu,email:g('email'),siteUrl:su,note:g('note')});changed('已儲存設定')}
+ else if(a==='purge'){const cut=addD(TODAY,-365);const old=DATA.events.filter(e=>e.end<cut);if(!old.length)return toast('沒有 1 年前的活動');if(confirm(`刪除 ${old.length} 筆一年前結束的活動？（讓網頁保持輕巧）`)){DATA.events=DATA.events.filter(e=>e.end>=cut);changed('已清理')}}
+ else if(a==='loaddraft'){try{const d=JSON.parse(LS.get(DRAFT));DATA=d.data;DATA.events=(DATA.events||[]).map(norm);$('#admin')._loaded=true;openAdmin();toast('已載入草稿')}catch(e){toast('草稿讀取失敗')}}
+ else if(a==='dropdraft'){LS.del(DRAFT);$('#admin')._loaded=true;openAdmin()}
+});
+function checkAdmin(){if(location.hash==='#admin'||qs.has('admin'))openAdmin()}
+window.addEventListener('hashchange',()=>{checkAdmin();openDeep()});
+
+render();openDeep();checkAdmin();
+</script>
+</body>
+</html>
