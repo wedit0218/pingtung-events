@@ -1,0 +1,16 @@
+{
+ "name": "屏易進人｜屏東活動節目表",
+ "short_name": "屏易進人",
+ "description": "屏東今天、本週末、下週有什麼活動，一眼看懂。",
+ "start_url": "./?from=app",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff8ef",
+ "theme_color": "#ff7a00",
+ "lang": "zh-Hant",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

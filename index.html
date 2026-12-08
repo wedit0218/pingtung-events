@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>屏易進人｜屏東旅遊觀光活動節目表</title>
 <meta name="description" content="一眼看懂屏東今天、這週末、下週有什麼活動，在哪個鄉鎮。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff7a00">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="屏易進人">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="屏易進人｜屏東旅遊觀光活動節目表">
 <meta property="og:description" content="一眼看懂屏東今天、這週末、下週有什麼活動，在哪個鄉鎮。">
 <style>
@@ -139,6 +147,11 @@ footer{margin:40px 0 0;padding:20px 0 40px;color:var(--muted);font-size:12.5px;b
 .hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:2}
 .hbtns a,.hbtns button{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .hbtns .fb{background:#1877f2;color:#fff}
+.hbtns .inst{background:#2b2118;color:#fff}
+.steps{counter-reset:st;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:st;display:flex;gap:10px;align-items:center;background:#fff8ef;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px;font-weight:700}
+.steps li::before{content:counter(st);flex:0 0 30px;height:30px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-weight:900}
+.ios-share{display:inline-block;vertical-align:-5px}
 #modal{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:60;display:none;overflow:auto;padding:20px 10px}
 #modal.on{display:block}
 #modal .abox{max-width:720px}
@@ -618,7 +631,7 @@ function renderTop(){
  const d=pd(TODAY);
  const nowOn=upcoming().filter(e=>hit(e,TODAY,TODAY)).length;
  const site=DATA.site||{};
- $('#hbtns').innerHTML=(okUrl(site.fbUrl)?`<a class="fb" href="${esc(site.fbUrl)}" target="_blank" rel="noopener">👍 追蹤粉專，每週收活動</a>`:'')+`<button type="button" data-submit="1">📮 提供活動資訊</button>`;
+ $('#hbtns').innerHTML=(okUrl(site.fbUrl)?`<a class="fb" href="${esc(site.fbUrl)}" target="_blank" rel="noopener">👍 追蹤粉專，每週收活動</a>`:'')+`<button type="button" data-submit="1">📮 提供活動資訊</button>`+(isStandalone()?'':`<button type="button" class="inst" data-install="1">📲 加到手機桌面</button>`);
  $('#todayline').innerHTML=`今天 ${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）· 有 <b>${nowOn}</b> 項活動進行中`;
  const cnt=k=>{const r=RANGES[k].r;return upcoming().filter(e=>passCQ(e)&&hit(e,r[0],r[1])).length};
  const sub=k=>{const r=RANGES[k].r;return r[0]===r[1]?md(r[0]):`${md(r[0])}–${md(r[1]).replace(/^\d{4}\//,'')}`};
@@ -757,7 +770,33 @@ document.addEventListener('click',ev=>{
  else if(d.cm){const [y,m]=S.calM.split('-').map(Number);const n=new Date(y,m-1+Number(d.cm),1);S.calM=n.getFullYear()+'-'+pad(n.getMonth()+1);render()}
  else if(d.share){share(d.share)}
  else if(d.submit){openSubmit()}
+ else if(d.install){openInstall()}
 });
+
+/* ====== 加到手機桌面（PWA） ====== */
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const inLINE=/\bLine\//i.test(UA),inFB=/FBAN|FBAV|FB_IAB|Instagram/i.test(UA);
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('🎉 已加到桌面！');render()});
+const SHARE_ICON='<svg class="ios-share" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="#1c7ed6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 16V2M6 6.5 11 2l5 4.5"/><path d="M7 10H4v14h14V10h-3"/></svg>';
+async function openInstall(){
+ const base=location.href.split('#')[0];
+ if(inLINE){const u=base+(base.includes('?')?'&':'?')+'openExternalBrowser=1';
+  return modal(`<h2 style="margin-top:0">📲 加到手機桌面</h2><p>LINE 裡面不能加到桌面，先用手機瀏覽器打開：</p>
+  <a class="abtn pri" style="font-size:17px;padding:12px 18px" href="${esc(u)}">🌐 用瀏覽器打開</a>
+  <p style="color:var(--muted);font-size:14px">打開後再按一次「📲 加到手機桌面」就好。</p><div class="abar"><button class="abtn" data-m="close">關閉</button></div>`)}
+ if(inFB){return modal(`<h2 style="margin-top:0">📲 加到手機桌面</h2><p>FB 裡面不能加到桌面，請先：</p>
+  <ol class="steps"><li>按右上角 ⋯ 或 ⋮</li><li>選「用瀏覽器開啟」（或「在 Safari／Chrome 中開啟」）</li><li>再按一次「📲 加到手機桌面」</li></ol><div class="abar"><button class="abtn" data-m="close">關閉</button></div>`)}
+ if(deferredPrompt){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r.outcome==='accepted')toast('🎉 已加到桌面！');return}
+ if(isIOS){return modal(`<h2 style="margin-top:0">📲 加到 iPhone 桌面</h2><p style="margin:0">只要兩步：</p>
+  <ol class="steps"><li>按下方工具列的「分享」${SHARE_ICON}</li><li>往下滑，選「加入主畫面」，再按「新增」</li></ol>
+  <p style="color:var(--muted);font-size:13px">看不到分享按鈕？請用 Safari 打開這個網址。</p><div class="abar"><button class="abtn pri" data-m="close">知道了</button></div>`)}
+ modal(`<h2 style="margin-top:0">📲 加到手機桌面</h2><ol class="steps"><li>按瀏覽器右上角 ⋮</li><li>選「加到主畫面」或「安裝應用程式」</li></ol><div class="abar"><button class="abtn pri" data-m="close">知道了</button></div>`);
+}
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* ====== 投稿表單（不連任何外部服務，用 Email 或複製文字寄出） ====== */
 const MK1='【匯入碼】',MK2='【/匯入碼】';
