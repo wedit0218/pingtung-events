@@ -936,11 +936,25 @@ footer{margin:40px 0 0;padding:20px 0 40px;color:var(--muted);font-size:12.5px;b
      "text": "路線2 萬巒吊橋・尖炮城・牛汶濯"
     }
    ],
-   "desc": "專業領騎＋在地職人導覽，3 條路線共 10 場。限年滿 12 歲、能獨立騎單車者。白天騎客庄，晚上可接著逛客家燈區。報名連結在主辦單位貼文留言處（屏東縣政府客家事務處）。",
+   "desc": "專業領騎＋在地職人導覽，3 條路線共 10 場。限年滿 12 歲、能獨立騎單車者。白天騎客庄，晚上可接著逛客家燈區。每場名額有限，下方按鈕可直接報名。",
    "fee": "每人 499 元（需報名）",
    "link": "",
    "fbPost": "",
-   "source": "屏東縣政府客家事務處 FB"
+   "source": "屏東縣政府客家事務處 FB",
+   "links": [
+    {
+     "text": "路線1 報名",
+     "url": "https://www.accupass.com/event/2612030930261266767966"
+    },
+    {
+     "text": "路線2 報名",
+     "url": "https://www.accupass.com/event/2612140716391155013867"
+    },
+    {
+     "text": "路線3 報名",
+     "url": "https://www.accupass.com/event/2612140827156115605630"
+    }
+   ]
   }
  ]
 }
@@ -1080,6 +1094,7 @@ function card(e,o={}){
    ${o.past?'':`<a href="${gcalUrl(e)}" target="_blank" rel="noopener">📅 加入行事曆</a>`}
    <button type="button" data-share="${esc(e.id)}">🔗 分享</button>
    ${okUrl(e.link)?`<a href="${esc(e.link)}" target="_blank" rel="noopener">ℹ️ 官方資訊</a>`:''}
+   ${(Array.isArray(e.links)?e.links:[]).filter(l=>l&&okUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" style="background:#fff4e6;color:#d9480f">🎟️ ${esc(l.text||'報名')}</a>`).join('')}
    ${okUrl(e.fbPost)?`<a href="${esc(e.fbPost)}" target="_blank" rel="noopener" style="background:#e7f0ff;color:#1864ab">💬 FB 討論</a>`:''}
   </div>
  </div></div></article>`;
